@@ -12,3 +12,12 @@
 /* Highlight only the outline; preserve the dark card and its text colors. */
 .uc-resource-grid>a:hover,.uc-resource-grid>a:focus-visible{filter:none;transform:none;border-color:#b7f343;box-shadow:0 0 0 1px #b7f343,0 0 18px #b7f34338}
 .uc-card>.uc-view-count{color:#47632c}
+
+/* Keep the cumulative view count in one place, at the hero’s top right. */
+.uc-hero-top{display:flex;align-items:center;justify-content:space-between;gap:12px 24px;flex-wrap:wrap;margin-bottom:20px}
+.uc-hero-top .uc-kicker{margin:0}
+.uc-hero-top .uc-total-views{display:inline-flex;align-items:center;justify-content:center;margin-left:auto;padding:12px 20px;border:1px solid #bfd09f;border-radius:10px;background:#e5edda;color:#253b1d;font-size:16px;line-height:1.5;font-weight:400;white-space:nowrap;font-variant-numeric:tabular-nums;box-shadow:0 3px 12px #253b1d0a}
+.uc-hero-top .uc-total-views::before{content:"";width:20px;height:20px;flex-shrink:0;margin-right:10px;background:currentColor;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z'/%3E%3Ccircle cx='12' cy='12' r='3'/%3E%3C/svg%3E") center/contain no-repeat}
+
+.uc-hero-top .uc-total-number{font-weight:700}
+.uc-hero-top .uc-total-label{margin-left:.35em;font-weight:400}

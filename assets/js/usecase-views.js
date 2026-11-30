@@ -17,7 +17,6 @@
 
   const counts = new Map(); // path -> last known count, used to derive the total
   const formatViews = count => new Intl.NumberFormat('en').format(count) + (count === 1 ? ' view' : ' views');
-  const formatTotal = count => new Intl.NumberFormat('en').format(count) + ' total views';
 
   function updateTotal() {
     if (!totalBadges.length || !counts.size) return;
@@ -25,7 +24,13 @@
     for (const count of counts.values()) total += count;
     const complete = counts.size >= paths.length;
     totalBadges.forEach(badge => {
-      badge.textContent = formatTotal(total);
+      const number = document.createElement('strong');
+      number.className = 'uc-total-number';
+      number.textContent = new Intl.NumberFormat('en').format(total);
+      const label = document.createElement('span');
+      label.className = 'uc-total-label';
+      label.textContent = 'total cumulative views';
+      badge.replaceChildren(number, document.createTextNode(' '), label);
       badge.title = complete
         ? 'Cumulative page loads across every use case. Counts may take about five minutes to update. Local previews are excluded.'
         : 'Cumulative page loads across every use case so far (still refreshing). Local previews are excluded.';
