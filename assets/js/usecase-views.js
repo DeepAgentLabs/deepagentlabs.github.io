@@ -9,7 +9,29 @@
     pixel.src = 'https://hits.sh/deepagentlabs.io' + path.slice(0, -1) + '.svg';
   }
   const badges = document.querySelectorAll('[data-usecase-views]');
-  if (!badges.length) return;
+  // Cumulative badges show the sum across every tracked path. They only reflect
+  // paths whose own per-path badge is also present on this page (true for the
+  // usecases index, which renders a badge for all of `paths`).
+  const totalBadges = document.querySelectorAll('[data-usecase-views-total]');
+  if (!badges.length && !totalBadges.length) return;
+
+  const counts = new Map(); // path -> last known count, used to derive the total
+  const formatViews = count => new Intl.NumberFormat('en').format(count) + (count === 1 ? ' view' : ' views');
+  const formatTotal = count => new Intl.NumberFormat('en').format(count) + ' total views';
+
+  function updateTotal() {
+    if (!totalBadges.length || !counts.size) return;
+    let total = 0;
+    for (const count of counts.values()) total += count;
+    const complete = counts.size >= paths.length;
+    totalBadges.forEach(badge => {
+      badge.textContent = formatTotal(total);
+      badge.title = complete
+        ? 'Cumulative page loads across every use case. Counts may take about five minutes to update. Local previews are excluded.'
+        : 'Cumulative page loads across every use case so far (still refreshing). Local previews are excluded.';
+    });
+  }
+
   // Shields reads the public statistics server-side and permits browser CORS.
   // This endpoint never requests a Hits badge, so index impressions cannot add views.
   async function refresh(badge) {
@@ -28,18 +50,27 @@
       if (!match) return;
       const count = Number(match[1]);
       if (!Number.isSafeInteger(count)) return;
-      badge.textContent = new Intl.NumberFormat('en').format(count) + (count === 1 ? ' view' : ' views');
+      badge.textContent = formatViews(count);
       badge.title = 'Production page loads. Counts may take about five minutes to update. Local previews are excluded.';
+      counts.set(path, count);
+      updateTotal();
     } catch (_) { /* Keep the last available snapshot. */ }
   }
   fetch('/assets/data/usecase-views.json', { cache: 'no-cache', signal: AbortSignal.timeout(3000) })
     .then(response => { if (!response.ok) throw new Error('Unavailable'); return response.json(); })
-    .then(data => badges.forEach(badge => {
-      const count = data.views[badge.dataset.usecaseViews];
-      if (!Number.isSafeInteger(count) || count < 0) return;
-      badge.textContent = new Intl.NumberFormat('en').format(count) + (count === 1 ? ' view' : ' views');
-      badge.title = 'Page loads since counters were added. Updated ' + new Date(data.updatedAt).toLocaleString() + '. Totals refresh hourly.';
-    }))
+    .then(data => {
+      paths.forEach(path => {
+        const count = data.views[path];
+        if (Number.isSafeInteger(count) && count >= 0) counts.set(path, count);
+      });
+      badges.forEach(badge => {
+        const count = data.views[badge.dataset.usecaseViews];
+        if (!Number.isSafeInteger(count) || count < 0) return;
+        badge.textContent = formatViews(count);
+        badge.title = 'Page loads since counters were added. Updated ' + new Date(data.updatedAt).toLocaleString() + '. Totals refresh hourly.';
+      });
+      updateTotal();
+    })
     .catch(() => {})
     .finally(() => badges.forEach(refresh));
 })();
