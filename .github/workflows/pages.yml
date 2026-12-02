@@ -42,6 +42,11 @@ jobs:
           python-version: '3.12'
       - name: Install documentation builder
         run: pip install -r scripts/docs-requirements.txt
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Test badge issuing and verification
+        run: node --test tests/badges.test.mjs
       - name: Test documentation generation
         run: |
           python scripts/test_docs_navigation.py
@@ -49,7 +54,7 @@ jobs:
       - name: Stage website
         run: |
           mkdir -p "$RUNNER_TEMP/website"
-          rsync -a --exclude='.git' --exclude='.github' --exclude='_sources' ./ "$RUNNER_TEMP/website/"
+          rsync -a --exclude='.git' --exclude='.github' --exclude='_sources' --exclude='supabase' --exclude='tests' --exclude='.env*' ./ "$RUNNER_TEMP/website/"
       - name: Refresh AIOS reference from selected sources
         run: |
           python scripts/build_ai_docs.py --sources _sources --project ai-operations-spec

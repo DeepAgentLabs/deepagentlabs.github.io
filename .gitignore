@@ -4,3 +4,8 @@ node_modules/
 # Generated Python cache files
 __pycache__/
 *.py[cod]
+
+# Local credentials and Supabase CLI state
+.env
+.env.*
+supabase/.temp/

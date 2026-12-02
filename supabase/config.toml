@@ -1,0 +1,3 @@
+[functions.badges]
+# Public verification; admin operations authenticate inside the function.
+verify_jwt = false
