@@ -21,7 +21,7 @@
     const link = badge.verification_url;
     $('linkedin-share').href = `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(link)}`;
     const issued = new Date(badge.issued_at);
-    $('linkedin-profile').href = `https://www.linkedin.com/profile/add?${new URLSearchParams({startTask:'CERTIFICATION_NAME',name:badge.title,organizationName:'DeepAgentLabs',issueYear:String(issued.getUTCFullYear()),issueMonth:String(issued.getUTCMonth()+1),certUrl:link,certId:badge.id})}`;
+    $('linkedin-profile').href = `https://www.linkedin.com/profile/add?${new URLSearchParams({startTask:'CERTIFICATION_NAME',name:'DeepAgentLabs 1M Downloads Milestone Community Badge',organizationName:'DeepAgentLabs',issueYear:String(issued.getUTCFullYear()),issueMonth:String(issued.getUTCMonth()+1),certUrl:link,certId:badge.id})}`;
     $('copy-link').onclick = async () => { try { await navigator.clipboard.writeText(link); $('share-status').textContent = 'Verification link copied.'; } catch { $('share-status').textContent = `Copy this link: ${link}`; } };
     if (navigator.share) { $('native-share').hidden = false; $('native-share').onclick = async () => { try { await navigator.share({title:badge.title,text:`My DeepAgentLabs community badge`,url:link}); } catch (e) { if (e.name !== 'AbortError') $('share-status').textContent = 'Use the copy link or download buttons to share.'; } }; }
     $('loading').hidden = true;
